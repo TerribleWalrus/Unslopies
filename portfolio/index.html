@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Srun Lyheang</title>
-<meta name="claude:search" content="Portfolio of Srun Lyheang, a software development student in Phnom Penh. Visitors type Khmer in Latin letters with a working keyboard engine, cut a film into episodes, keep a small gold ledger, read Mandarin tones and filter seven projects by tool. Bold flat colour that follows the Cambodian colour of the day, with very large Khmer lettering.">
+<meta name="claude:search" content="Portfolio of Srun Lyheang, a software development student in Phnom Penh. Visitors type Khmer in Latin letters with a working keyboard engine, cut a film into episodes, keep a small gold ledger, read Mandarin tones and filter seven projects by tool. Bold flat colour that follows the Cambodian colour of the day, with very large Khmer lettering and a printer that hangs paper slips over a checked krama.">
 <meta name="description" content="Srun Lyheang, software development student in Phnom Penh. Try a Khmer keyboard, a dubbing pipeline, a gold ledger and a Mandarin tutor, right on the page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
@@ -24,6 +24,7 @@
   <a class="me" href="#top">Srun Lyheang <span lang="km">ស្រ៊ុន លីហ៊ាង</span></a>
   <nav aria-label="Sections">
     <a href="#work">Work</a>
+    <a href="#print">Print</a>
     <a href="#timeline">Timeline</a>
     <a href="#contact">Contact</a>
   </nav>
@@ -37,21 +38,43 @@
     <p>Software Development student at the American University of Phnom Penh, looking for an internship. <a href="#contact">Get in touch</a></p>
   </div>
 
-  <div class="say" id="say" role="group" lang="km" aria-label="Your sentence in Khmer. Press a word to see its other matches."><button class="w" type="button">ខ្ញុំស្រឡាញ់ខ្មែរ</button></div>
+  <div class="say" id="say" role="group" lang="km" aria-label="Your sentence in Khmer. Press a word to see its other matches."><button class="w" type="button">ខ្ញុំនៅភ្នំពេញ</button></div>
 
   <div class="typebox">
     <div class="options" id="options" role="group" aria-label="Other matches for this word"></div>
     <div class="field">
       <label for="latin">Type Khmer with Latin letters</label>
-      <input id="latin" type="text" value="nh srolanh khmer" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <input id="latin" type="text" value="nh nov phnom penh" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
     </div>
     <div class="tries" role="group" aria-label="Phrases to try" id="tries"></div>
-    <p class="note"><span id="meaning" aria-live="polite">“I love Khmer.”</span> This is Sing Khmer, my keyboard for Mac, running in your browser with its full dictionary. <a href="https://github.com/SrunLyheang/SingKhmer">See the code</a></p>
+    <p class="note"><span id="meaning" aria-live="polite">“I’m in Phnom Penh.”</span> This is Sing Khmer, my keyboard for Mac, running in your browser with its full dictionary. <a href="https://github.com/SrunLyheang/SingKhmer">See the code</a></p>
   </div>
 
   <div class="day">
     <p id="daytext"></p>
     <div class="swatches" role="radiogroup" aria-label="Colour of the day" id="swatches"></div>
+  </div>
+</section>
+
+<section class="print" id="print" aria-labelledby="h-print">
+  <div class="ask">
+    <h2 id="h-print">Print my best work for your role</h2>
+    <p class="lead">Press a key on the printer. The slip lists the projects to open first, and signs off with the Khmer you typed above.</p>
+    <div class="buttons">
+      <button type="button" class="btn solid" id="tear" aria-disabled="true">Tear off slip</button>
+    </div>
+    <p class="hint" id="p-status" role="status"></p>
+    <ol class="kept" id="kept" aria-label="Slips you tore off"></ol>
+  </div>
+  <div class="cloth" id="stage">
+    <div class="krama" aria-hidden="true"></div>
+    <canvas id="paper" aria-hidden="true"></canvas>
+    <canvas id="flat" hidden aria-hidden="true"></canvas>
+    <div class="printer" id="printer">
+      <p class="lcd" aria-hidden="true"><span id="lcd1">Ready</span><span id="lcd2">Pick a role</span></p>
+      <div class="keys" id="keys" role="group" aria-label="Print a slip for"></div>
+      <i class="mouth"></i>
+    </div>
   </div>
 </section>
 

@@ -1,5 +1,6 @@
 import { Engine } from './singkhmer.js';
 import { planCuts } from './plan-cuts.js';
+import { printArea } from './print.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -60,7 +61,7 @@ function canvas(node, draw) {
 /* ---------- Sing Khmer ---------- */
 {
   const input = $('latin'), say = $('say'), options = $('options');
-  const phrases = [['nh srolanh khmer', '“I love Khmer.”'], ['jomreabsur', '“Hello”, said politely.'], ['nh rean code', '“I’m learning code.” English words stay English.'], ['orkun bong', '“Thank you”, to someone a little older.']];
+  const phrases = [['nh nov phnom penh', '“I’m in Phnom Penh.”'], ['jomreabsur', '“Hello”, said politely.'], ['nh rean code', '“I’m learning code.” English words stay English.'], ['orkun bong', '“Thank you”, to someone a little older.']];
   let engine, picks = {}, chosen = -1, shown = [], typing = 0;
 
   const fit = () => {
@@ -128,10 +129,13 @@ function canvas(node, draw) {
   engine = new Engine(vocabulary);
   document.fonts.ready.then(fit);
   new ResizeObserver(fit).observe(say.parentElement);
-  if (saved) { input.value = saved; render(true); } else type(phrases[0][0]);
+  if (saved && saved !== 'nh srolanh khmer') { input.value = saved; render(true); } else type(phrases[0][0]);
   // The large dictionary arrives after the first word is on screen.
   fetch('data/suggestions.txt').then((r) => (r.ok ? r.text() : '')).then((text) => { if (text) { engine = new Engine(vocabulary, text); render(); } }).catch(() => {});
 }
+
+/* ---------- the print area ---------- */
+printArea({ still, typed: () => $('say').textContent.trim() });
 
 /* ---------- 18 million views ---------- */
 {

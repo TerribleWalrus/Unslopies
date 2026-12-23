@@ -80,6 +80,43 @@ h1{font-size:clamp(1.9rem,3.7vw,3.5rem);max-width:38ch}
 .swatches i{width:30px;height:30px;background:var(--g);box-shadow:0 0 0 2px var(--edge)}
 .swatches [aria-checked=true] i{width:40px;height:40px;box-shadow:0 0 0 4px var(--edge)}
 
+/* print area: a printer in front of a krama, the checked cotton scarf */
+.print{background:var(--white);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);padding:0}
+.ask{padding:clamp(56px,8vw,112px) clamp(24px,4vw,56px) 48px var(--pad)}
+.ask .buttons{margin-top:28px}
+.hint{margin-top:14px;min-height:3em;max-width:44ch}
+.cloth{position:sticky;top:0;align-self:start;height:clamp(700px,96svh,900px);touch-action:pan-y}
+.krama{position:absolute;inset:0 0 34px;--c:color-mix(in oklch,var(--g) 78%,transparent);
+  background:
+    linear-gradient(var(--g),var(--g)) 0 100%/100% 14px no-repeat,
+    linear-gradient(var(--white),var(--white)) 0 calc(100% - 14px)/100% 10px no-repeat,
+    linear-gradient(var(--g),var(--g)) 0 calc(100% - 24px)/100% 30px no-repeat,
+    linear-gradient(var(--white),var(--white)) 0 calc(100% - 54px)/100% 10px no-repeat,
+    linear-gradient(var(--g),var(--g)) 0 calc(100% - 64px)/100% 14px no-repeat,
+    repeating-linear-gradient(90deg,var(--c) 0 22px,transparent 22px 44px),
+    repeating-linear-gradient(var(--c) 0 22px,transparent 22px 44px),var(--white)}
+.krama::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 2px,#00000012 2px 3px),repeating-linear-gradient(#0000 0 2px,#ffffff2e 2px 3px)}
+.krama::after{content:"";position:absolute;top:100%;left:0;right:0;height:26px;background:repeating-linear-gradient(90deg,var(--g) 0 5px,transparent 5px 11px)}
+#paper{position:absolute;inset:0;width:100%;height:100%}
+.printer{position:absolute;top:28px;left:50%;transform:translateX(-50%);width:min(470px,calc(100% - 32px));background:var(--deep);color:var(--on-deep);border-radius:14px;padding:16px 16px 22px}
+.lcd{display:flex;justify-content:space-between;gap:12px;background:var(--pop);color:var(--deep);border-radius:4px;padding:11px 14px 7px;font-weight:650;line-height:1.3}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.keys button{all:unset;box-sizing:border-box;cursor:pointer;min-height:58px;padding:6px 6px 2px;display:grid;place-items:center;text-align:center;font-weight:650;line-height:1.1;border-radius:var(--r);background:var(--on-deep);color:var(--deep);box-shadow:0 4px 0 color-mix(in oklch,var(--on-deep) 55%,var(--deep));transition:transform .1s var(--out),box-shadow .1s var(--out)}
+.keys button:active,.keys [aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in oklch,var(--on-deep) 55%,var(--deep))}
+.keys [aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}
+.keys button:focus-visible{outline:3px solid var(--on-deep);outline-offset:3px}
+.mouth{position:absolute;left:14%;right:14%;bottom:5px;height:7px;border-radius:4px;background:#000}
+#flat{position:absolute;left:50%;transform:translateX(-50%);height:auto}
+.kept{display:grid;gap:28px;margin-top:20px}
+.kept li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;align-items:start}
+.kept canvas{width:100%;height:auto;display:block;box-shadow:0 0 0 1px color-mix(in oklch,var(--ink) 25%,transparent)}
+.kept h3{margin:0 0 2px;font-size:1.25rem;line-height:1.2}
+.kept a,.kept button{display:flex;align-items:center;min-height:44px;font:600 1.0625rem/1.2 var(--latin)}
+.kept button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+.kept button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.sheet{display:none}
+@media print{body.printing>*{display:none!important}body.printing>.sheet{display:block!important;width:90mm;margin:0 auto}body.printing{background:none}}
+
 /* KhmerDub: the views */
 .views{background:var(--deep);color:var(--on-deep);padding-bottom:40px}
 .views h2{font-size:clamp(2.6rem,8.6vw,8rem);font-weight:800;line-height:.94;max-width:22ch}
@@ -204,9 +241,15 @@ fieldset input:focus-visible+span,.switch input:focus-visible+span{outline:3px s
 
 .say.empty::before{content:"Start typing below";font:650 1.25rem/1 var(--latin)}
 @media(max-width:1000px){.typebox{grid-template-columns:minmax(0,1fr)}.tries{padding:0;margin-left:-10px}}
-@media(max-width:360px){.top{font-size:.9375rem;column-gap:8px}.top nav{gap:12px!important}}
+@media(max-width:360px){.keys{grid-template-columns:repeat(2,minmax(0,1fr))}.keys button{min-height:44px}.top{font-size:.9375rem;column-gap:8px}.top nav{gap:12px!important}}
 @media(max-width:760px){
   .hero{padding-top:72px}
+  .print{display:flex;flex-direction:column;padding:64px 0}
+  .ask{display:contents}.ask>*{margin-inline:var(--pad)}
+  .cloth{position:relative;height:700px;align-self:stretch;order:1;margin-top:32px}
+  .ask .buttons{order:2;margin-top:20px}.hint{order:3}.kept{order:4}.kept:empty{display:none}
+  .keys button{font-size:.9375rem}
+  .top [href="#print"]{display:none}
   .top nav{gap:20px;margin-left:auto}
   .top{padding-block:6px}
   .clients{display:block}.c2{margin-top:40px}.c1 figcaption{max-width:none}
@@ -225,6 +268,6 @@ fieldset input:focus-visible+span,.switch input:focus-visible+span{outline:3px s
   .note{min-height:6em}.intro{min-height:182px}.tries{min-height:92px}
   .top [lang=km]{display:none}
 }
-@media(forced-colors:active){.btn,#latin,.swatches i,.slot i,.bar2{border:2px solid CanvasText}.swatches i{forced-color-adjust:none}}
+@media(forced-colors:active){.btn,.keys button,.printer,#latin,.swatches i,.slot i,.bar2{border:2px solid CanvasText}.swatches i{forced-color-adjust:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-property:color,background-color!important}.btn:active,.w:active{transform:none}}
 .links .kmname{font:400 1.25rem/1 var(--khmer)}

@@ -11,6 +11,7 @@ Any static host works (GitHub Pages, Vercel, Netlify). It needs a server because
 | `js/singkhmer.js` | The Swift engine from [SingKhmer](https://github.com/SrunLyheang/SingKhmer), ported to JavaScript |
 | `data/` | SingKhmer's two dictionaries. Rebuild with `node tools/build-words.mjs /path/to/SingKhmer` |
 | `js/plan-cuts.js` | `planCuts` from [KhmerDub](https://github.com/SrunLyheang/KhmerDub) (GPL-3.0) |
+| `js/print.js`, `js/paper.js` | The print area. The hanging paper is from the earlier "Heang's Depot" mockup and loads three.js r128 from cdnjs when it comes near the screen |
 | `js/site.js` | Everything else, one block per section. The project list is the `work` array near the end |
 
 `node tools/check-engine.mjs` checks the port against the documented README examples and all 1,476 curated spellings.

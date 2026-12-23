@@ -6,4 +6,5 @@
 - Signature moment: the real keyboard engine running in the first screen. Details: 18,043 marks for 18M views, episode cuts with close-ups, chi and damlung slots, tone shapes, tool filter on the timeline
 - Ladder rung built: 3, the visitor types Khmer the way Cambodians do
 - Phase 4 items present: a toy in the hero (4.5), because the toy is the project itself
-- User verdicts: none yet
+- Added on request: a label printer from the earlier "Heang's Depot" mockup, hanging slips in front of a krama in the colour of the day
+- User verdicts: do not say "I love Khmer" outright, show Khmer identity through the design; bring back the print area
