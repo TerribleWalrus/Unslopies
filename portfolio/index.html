@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-day="3">
+<head>
+<meta charset="utf-8">
+<title>Srun Lyheang</title>
+<meta name="claude:search" content="Portfolio of Srun Lyheang, a software development student in Phnom Penh. Visitors type Khmer in Latin letters with a working keyboard engine, cut a film into episodes, keep a small gold ledger, read Mandarin tones and filter seven projects by tool. Bold flat colour that follows the Cambodian colour of the day, with very large Khmer lettering.">
+<meta name="description" content="Srun Lyheang, software development student in Phnom Penh. Try a Khmer keyboard, a dubbing pipeline, a gold ledger and a Mandarin tutor, right on the page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+  // Set today's colour before the first paint, using the date in Phnom Penh.
+  document.documentElement.dataset.day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(
+    new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Phnom_Penh' }).format(new Date()));
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Koulen&family=Kantumruy+Pro:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@900&text=%E6%88%91%E6%83%B3%E7%82%B9%E4%B8%80%E6%9D%AF%E5%92%96%E5%95%A1&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the work</a>
+
+<header class="top">
+  <a class="me" href="#top">Srun Lyheang <span lang="km">ស្រ៊ុន លីហ៊ាង</span></a>
+  <nav aria-label="Sections">
+    <a href="#work">Work</a>
+    <a href="#timeline">Timeline</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="hero" id="top" aria-labelledby="h-hero">
+  <div class="intro">
+    <h1 id="h-hero">Srun Lyheang builds software for how Cambodians type, watch and count.</h1>
+    <p>Software Development student at the American University of Phnom Penh, looking for an internship. <a href="#contact">Get in touch</a></p>
+  </div>
+
+  <div class="say" id="say" role="group" lang="km" aria-label="Your sentence in Khmer. Press a word to see its other matches."><button class="w" type="button">ខ្ញុំស្រឡាញ់ខ្មែរ</button></div>
+
+  <div class="typebox">
+    <div class="options" id="options" role="group" aria-label="Other matches for this word"></div>
+    <div class="field">
+      <label for="latin">Type Khmer with Latin letters</label>
+      <input id="latin" type="text" value="nh srolanh khmer" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    </div>
+    <div class="tries" role="group" aria-label="Phrases to try" id="tries"></div>
+    <p class="note"><span id="meaning" aria-live="polite">“I love Khmer.”</span> This is Sing Khmer, my keyboard for Mac, running in your browser with its full dictionary. <a href="https://github.com/SrunLyheang/SingKhmer">See the code</a></p>
+  </div>
+
+  <div class="day">
+    <p id="daytext"></p>
+    <div class="swatches" role="radiogroup" aria-label="Colour of the day" id="swatches"></div>
+  </div>
+</section>
+
+<section class="views" id="work" aria-labelledby="h-views">
+  <h2 id="h-views"><span id="viewcount">18 million</span> views on dramas dubbed with my pipeline</h2>
+  <p class="wide">KhmerDub turns a Chinese drama into Khmer episodes with a Khmer voice and subtitles. The voices come from the open-source pyVideoTrans engine. I built the pipeline and web app around it, and run my own channels on it.</p>
+  <canvas id="crowd" role="img" aria-label="18,043 small marks, one for every 1,000 views: 16,800 from TikTok, 1,200 from Facebook and 43 from YouTube."></canvas>
+  <dl class="platforms">
+    <div class="p1"><dt>TikTok</dt><dd>16.8M</dd></div>
+    <div class="p2"><dt>Facebook</dt><dd>1.2M</dd></div>
+    <div class="p3"><dt>YouTube</dt><dd>42.9K</dd></div>
+  </dl>
+  <p class="small">Each mark is 1,000 views, as reported by each platform over different periods. <a href="https://github.com/SrunLyheang/KhmerDub#results">See the analytics</a></p>
+</section>
+
+<section class="cutter" aria-labelledby="h-cut">
+  <h2 id="h-cut">It never cuts a sentence in half</h2>
+  <p class="lead">A 38-minute film has to become short episodes. KhmerDub listens for the longest silence in range and cuts there. This is its real planner, working on a made-up soundtrack.</p>
+  <div class="controls">
+    <fieldset id="lengths"><legend>Episode length</legend>
+      <label><input type="radio" name="len" value="3,5"><span>3 to 5 min</span></label>
+      <label><input type="radio" name="len" value="5,10" checked><span>5 to 10 min</span></label>
+      <label><input type="radio" name="len" value="10,20"><span>10 to 20 min</span></label>
+    </fieldset>
+    <fieldset id="modes"><legend>Cut by</legend>
+      <label><input type="radio" name="mode" value="silence" checked><span>Silence</span></label>
+      <label><input type="radio" name="mode" value="clock"><span>The clock</span></label>
+    </fieldset>
+  </div>
+  <canvas id="track" role="img" aria-label="The film's soundtrack, divided into episodes"></canvas>
+  <p class="verdict" id="verdict" role="status"></p>
+  <ol class="closeups" id="closeups" aria-label="Each cut, close up"></ol>
+</section>
+
+<section class="gold" aria-labelledby="h-gold">
+  <h2 id="h-gold">Gold, counted the way Cambodians count it</h2>
+  <p class="lead">Ten <b>chi</b> make one <b>damlung</b>. GoldKh keeps your ledger in both, and works out your average cost. Buy and sell some.</p>
+  <div class="tray" id="tray" role="img" aria-label=""></div>
+  <dl class="sums">
+    <div><dt>You hold</dt><dd id="g-hold"></dd></div>
+    <div><dt>Average cost per damlung</dt><dd id="g-avg"></dd></div>
+    <div><dt id="g-gainlabel">Gain if sold now</dt><dd id="g-gain"></dd></div>
+  </dl>
+  <div class="deal">
+    <div class="price"><label for="g-price">Price per damlung <output id="g-out" for="g-price"></output></label>
+      <input id="g-price" type="range" step="10"></div>
+    <div class="buttons">
+      <button type="button" class="btn solid" data-deal="1">Buy 1 chi</button>
+      <button type="button" class="btn solid" data-deal="10">Buy 1 damlung</button>
+      <button type="button" class="btn" data-deal="-1">Sell 1 chi</button>
+      <button type="button" class="btn" id="g-undo">Undo</button>
+    </div>
+  </div>
+  <p class="small"><span id="g-status" role="status">Example ledger: 1 damlung bought at $4,100 and 5 chi at $4,600.</span> <span id="g-source"></span> <a href="https://goldkh.xyz">Open GoldKh</a> or <a href="https://github.com/SrunLyheang/GoldKh">see the code</a></p>
+</section>
+
+<section class="speak" aria-labelledby="h-speak">
+  <h2 id="h-speak">KAIKOU draws the tune of a sentence</h2>
+  <p class="wide">I’m learning Mandarin, so I built a tutor to speak with. It captions you live, corrects you, and shows how your voice should move on every character. Speech recognition runs on your own computer.</p>
+  <div class="hanzi" id="hanzi" role="group" aria-label="I'd like to order a coffee, in Mandarin. Press a character for its meaning."></div>
+  <p class="gloss" id="gloss" aria-live="polite"></p>
+  <div class="controls">
+    <label class="switch"><input type="checkbox" id="k-pinyin" checked><span>Pinyin</span></label>
+    <label class="switch"><input type="checkbox" id="k-tone" checked><span>Tone colours</span></label>
+    <button type="button" class="btn" id="k-hear" hidden>Hear it</button>
+    <a class="btn" href="https://github.com/SrunLyheang/KAI-KOU">See the code</a>
+  </div>
+</section>
+
+<section class="clients" aria-labelledby="h-clients">
+  <h2 id="h-clients">Two local businesses, live online</h2>
+  <figure class="c1">
+    <a href="https://ekreachstore.com"><img src="img/ekreach.webp" width="1400" height="757" loading="lazy" alt="Ekreach Store home page: Sihanoukville's one stop shop since 1995"></a>
+    <figcaption><a href="https://ekreachstore.com">ekreachstore.com</a> A site for a general store in Sihanoukville.</figcaption>
+  </figure>
+  <figure class="c2">
+    <a href="https://mcdacambodia.com"><img src="img/mcda.webp" width="1200" height="652" loading="lazy" alt="MCDA Cambodia home page: everyday essentials, ready for wholesale"></a>
+    <figcaption><a href="https://mcdacambodia.com">mcdacambodia.com</a> A product catalogue for a Phnom Penh importer.</figcaption>
+  </figure>
+</section>
+
+<section class="year" id="timeline" aria-labelledby="h-year">
+  <h2 id="h-year">Seven projects since June</h2>
+  <div class="filter" role="group" aria-labelledby="f-label">
+    <p id="f-label">Pick a tool to see where I used it</p>
+    <div id="tools"></div>
+  </div>
+  <p class="sr" role="status" id="f-status"></p>
+  <div class="months" aria-hidden="true" id="months"></div>
+  <ol class="rows" id="rows"></ol>
+</section>
+
+<section class="about" aria-labelledby="h-about">
+  <img src="img/lyheang.webp" width="760" height="977" loading="lazy" alt="Srun Lyheang in a dark suit and navy tie">
+  <div class="how">
+    <h2 id="h-about">I write the spec, coding agents build from it, then I test and fix what they produce.</h2>
+    <dl>
+      <div><dt>Studying</dt><dd>B.S. Software Development, American University of Phnom Penh, 2025 to 2029. GPA 3.71 of 4.00. Before that, Bac II with grade A.</dd></div>
+      <div><dt>Speaking</dt><dd>Khmer, my first language. English, IELTS 7.5. Mandarin, still learning. A 45-hour public speaking course.</dd></div>
+      <div><dt>With people</dt><dd>Study group leader at AUPP, badminton club, Sangkran Festival volunteer. In 2024 I joined the JENESYS youth exchange in Japan.</dd></div>
+      <div><dt>Also comfortable with</dt><dd>Express, FastAPI, Vite, Tailwind CSS, SQL and Git.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer class="contact" id="contact">
+  <p class="thanks" lang="km">អរគុណ</p>
+  <h2>Thank you. I’m looking for an internship in software development, web development or IT.</h2>
+  <div class="mail">
+    <a class="address" href="mailto:Srunlyheangtheapple@gmail.com">Srunlyheangtheapple<wbr>@gmail.com</a>
+    <button type="button" class="btn solid" id="copy">Copy email</button>
+  </div>
+  <p class="links"><span lang="km" class="kmname">ស្រ៊ុន លីហ៊ាង</span> <a href="https://github.com/SrunLyheang">GitHub</a> <a href="https://linkedin.com/in/srunlyheang">LinkedIn</a> <span id="clock"></span></p>
+  <p class="small">Khmer suggestions use word lists from <a href="licenses/ICU.txt">Unicode ICU</a> and the <a href="licenses/ESDB.txt">English Speller Database</a>.</p>
+</footer>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>
