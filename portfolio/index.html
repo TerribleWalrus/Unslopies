@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Srun Lyheang</title>
-<meta name="claude:search" content="Portfolio of Srun Lyheang, a software development student in Phnom Penh. Visitors type Khmer in Latin letters with a working keyboard engine, cut a film into episodes, keep a small gold ledger, read Mandarin tones and filter seven projects by tool. Bold flat colour that follows the Cambodian colour of the day, with very large Khmer lettering and a printer that hangs paper slips over a checked krama.">
+<meta name="claude:search" content="Portfolio of Srun Lyheang, a software development student in Phnom Penh. Visitors type Khmer in Latin letters with a working keyboard engine, cut a film into episodes, keep a small gold ledger, read Mandarin tones and filter seven projects by tool. Black and white throughout, opening on the name Heang drawn in particles over a gold knot, with very large Khmer lettering, a printer that hangs paper slips over a checked krama, and small accents in the Cambodian colour of the day.">
 <meta name="description" content="Srun Lyheang, software development student in Phnom Penh. Try a Khmer keyboard, a dubbing pipeline, a gold ledger and a Mandarin tutor, right on the page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
@@ -13,7 +13,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Koulen&family=Kantumruy+Pro:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..800&family=Playfair+Display:wght@600&family=Koulen&family=Kantumruy+Pro:wght@500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@900&text=%E6%88%91%E6%83%B3%E7%82%B9%E4%B8%80%E6%9D%AF%E5%92%96%E5%95%A1&display=swap">
 <link rel="stylesheet" href="css/site.css">
 </head>
@@ -21,7 +21,7 @@
 <a class="skip" href="#main">Skip to the work</a>
 
 <header class="top">
-  <a class="me" href="#top">Srun Lyheang <span lang="km">ស្រ៊ុន លីហ៊ាង</span></a>
+  <a class="me" href="#top">Heang <span lang="km">លីហ៊ាង</span></a>
   <nav aria-label="Sections">
     <a href="#work">Work</a>
     <a href="#print">Print</a>
@@ -32,9 +32,23 @@
 
 <main id="main" tabindex="-1">
 
-<section class="hero" id="top" aria-labelledby="h-hero">
+<section class="cover" id="top" aria-labelledby="h-name">
+  <canvas id="knot" aria-hidden="true"></canvas>
+  <div class="center">
+    <h1 id="h-name" class="dots" data-km="លីហ៊ាង"><span>Heang</span></h1>
+    <p class="role dots"><span>Software developer</span></p>
+    <p class="why">I build things because I want them to exist. And I want people to actually use them.</p>
+    <div class="go2">
+      <a class="pill gilt" href="#work">View Projects</a>
+      <a class="pill" href="#contact">Contact Me</a>
+    </div>
+  </div>
+  <a class="down" href="#type">Scroll to see the work<i></i></a>
+</section>
+
+<section class="hero" id="type" aria-labelledby="h-hero">
   <div class="intro">
-    <h1 id="h-hero">Srun Lyheang builds software for how Cambodians type, watch and count.</h1>
+    <h2 id="h-hero">Srun Lyheang builds software for how Cambodians type, watch and count.</h2>
     <p>Software Development student at the American University of Phnom Penh, looking for an internship. <a href="#contact">Get in touch</a></p>
   </div>
 
@@ -56,10 +70,27 @@
   </div>
 </section>
 
+<section class="weave" id="weave" aria-labelledby="h-weave">
+  <div class="loomhead">
+    <h2 id="h-weave">Weave a krama from your name</h2>
+    <div>
+      <p>The krama is the checked cotton scarf Cambodians wear, carry and wrap things in. Here every letter sets the width of a stripe. Press the cloth to thread in a line of today’s colour.</p>
+      <div class="threads">
+        <div class="field"><label for="k-name">Your name</label>
+          <input id="k-name" class="line" type="text" value="Heang" maxlength="18" autocomplete="off" spellcheck="false"></div>
+        <button type="button" class="btn" id="k-stripe">Add a stripe</button>
+        <button type="button" class="btn" id="k-clear" aria-disabled="true">Clear stripes</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="loom" aria-hidden="true"></canvas>
+  <p class="small" id="k-says" role="status"></p>
+</section>
+
 <section class="print" id="print" aria-labelledby="h-print">
   <div class="ask">
     <h2 id="h-print">Print my best work for your role</h2>
-    <p class="lead">Press a key on the printer. The slip lists the projects to open first, and signs off with the Khmer you typed above.</p>
+    <p class="lead">Press a key on the printer. The slip lists the projects to open first, and carries your krama and the Khmer you typed.</p>
     <div class="buttons">
       <button type="button" class="btn solid" id="tear" aria-disabled="true">Tear off slip</button>
     </div>
@@ -87,7 +118,7 @@
     <div class="p2"><dt>Facebook</dt><dd>1.2M</dd></div>
     <div class="p3"><dt>YouTube</dt><dd>42.9K</dd></div>
   </dl>
-  <p class="small">Each mark is 1,000 views, as reported by each platform over different periods. <a href="https://github.com/SrunLyheang/KhmerDub#results">See the analytics</a></p>
+  <p class="small">Each mark is 1,000 views, as reported by each platform over different periods. Walk through the crowd with your cursor or finger. <a href="https://github.com/SrunLyheang/KhmerDub#results">See the analytics</a></p>
 </section>
 
 <section class="cutter" aria-labelledby="h-cut">
@@ -102,9 +133,11 @@
     <fieldset id="modes"><legend>Cut by</legend>
       <label><input type="radio" name="mode" value="silence" checked><span>Silence</span></label>
       <label><input type="radio" name="mode" value="clock"><span>The clock</span></label>
+      <label><input type="radio" name="mode" value="hand"><span>You</span></label>
     </fieldset>
   </div>
   <canvas id="track" role="img" aria-label="The film's soundtrack, divided into episodes"></canvas>
+  <div class="controls" id="hand" hidden><button type="button" class="btn" id="h-add">Add a cut</button><button type="button" class="btn" id="h-clear">Start over</button></div>
   <p class="verdict" id="verdict" role="status"></p>
   <ol class="closeups" id="closeups" aria-label="Each cut, close up"></ol>
 </section>
@@ -135,10 +168,13 @@
   <h2 id="h-speak">KAIKOU draws the tune of a sentence</h2>
   <p class="wide">I’m learning Mandarin, so I built a tutor to speak with. It captions you live, corrects you, and shows how your voice should move on every character. Speech recognition runs on your own computer.</p>
   <div class="hanzi" id="hanzi" role="group" aria-label="I'd like to order a coffee, in Mandarin. Press a character for its meaning."></div>
-  <p class="gloss" id="gloss" aria-live="polite"></p>
+  <p class="gloss" id="tune" role="status">Your turn: draw each tone in the box under its character.</p>
+  <p class="means" id="gloss" aria-live="polite"></p>
   <div class="controls">
     <label class="switch"><input type="checkbox" id="k-pinyin" checked><span>Pinyin</span></label>
     <label class="switch"><input type="checkbox" id="k-tone" checked><span>Tone colours</span></label>
+    <label class="switch"><input type="checkbox" id="k-shape" checked><span>Tone shapes</span></label>
+    <button type="button" class="btn" id="k-wipe">Clear drawings</button>
     <button type="button" class="btn" id="k-hear" hidden>Hear it</button>
     <a class="btn" href="https://github.com/SrunLyheang/KAI-KOU">See the code</a>
   </div>
@@ -181,6 +217,7 @@
 </section>
 </main>
 
+<div class="krama strip" aria-hidden="true"></div>
 <footer class="contact" id="contact">
   <p class="thanks" lang="km">អរគុណ</p>
   <h2>Thank you. I’m looking for an internship in software development, web development or IT.</h2>

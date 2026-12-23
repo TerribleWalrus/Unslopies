@@ -1,5 +1,6 @@
 /* The print area. Pick a role, a slip comes out, pull it to tear it off. The paper itself is in paper.js. */
 import { createPrinter } from './paper.js';
+import { three } from './three.js';
 
 const $ = (id) => document.getElementById(id);
 const gh = 'https://github.com/SrunLyheang/';
@@ -27,7 +28,7 @@ const khmerDate = () => {
 };
 const SLIP_W = 640, SLIP_H = 1152;
 const ink = '#1b1d1a';
-const latin = (weight, size) => `${weight} ${size}px "Anek Latin", "Arial Narrow", sans-serif`;
+const latin = (weight, size) => `${weight} ${size}px Outfit, sans-serif`;
 const khmer = (size) => `400 ${size}px Koulen, "Noto Sans Khmer", sans-serif`;
 
 // Shrinks a line until it fits, so a long sentence never runs off the paper.
@@ -40,13 +41,11 @@ function drawSlip(c, slip, w, h) {
   const m = 40, wide = w - m * 2;
   c.fillStyle = '#fbfbf8'; c.fillRect(0, 0, w, h);
   c.fillStyle = ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-  // a krama edge, printed the way a thermal printer would: two weights of ink
-  const cell = 16;
-  for (let y = 0; y < 5; y++) for (let x = 0; x < w / cell; x++) {
-    c.globalAlpha = x % 2 && y % 2 ? 1 : x % 2 || y % 2 ? .42 : 0;
-    c.fillRect(x * cell, 14 + y * cell, cell, cell);
-  }
-  c.globalAlpha = 1;
+  // the krama the visitor wove, as its edge
+  const size = slip.edge.width * 4;
+  c.save(); c.beginPath(); c.rect(0, 0, w, 96); c.clip(); c.imageSmoothingEnabled = false;
+  for (let x = 0; x < w; x += size) c.drawImage(slip.edge, x, 0, size, size);
+  c.restore();
   c.fillRect(0, 104, w, 5);
   line(c, 'ស្រ៊ុន លីហ៊ាង', m, 208, khmer, 88, wide);
   c.font = latin(700, 38); c.fillText('Srun Lyheang', m, 278);
@@ -61,7 +60,7 @@ function drawSlip(c, slip, w, h) {
   }
   c.fillRect(m, 822, wide, 4);
   c.textAlign = 'center';
-  line(c, slip.typed, w / 2, 938, /[\u1780-\u17ff]/.test(slip.typed) ? khmer : (s) => latin(750, s), 84, wide);
+  line(c, slip.typed, w / 2, 938, /[\u1780-\u17ff]/.test(slip.typed) ? khmer : (s) => latin(700, s), 84, wide);
   line(c, slip.date, w / 2, 1006, khmer, 34, wide);
   line(c, 'Srunlyheangtheapple@gmail.com', w / 2, 1064, (s) => latin(600, s), 36, wide);
   c.font = latin(500, 34); c.fillText('github.com/SrunLyheang', w / 2, 1108);
@@ -75,13 +74,13 @@ const picture = (slip) => {
   return c;
 };
 
-export function printArea({ still, typed }) {
+export function printArea({ still, typed, edge }) {
   const stage = $('stage'), box = $('printer'), flat = $('flat'), tear = $('tear'), keys = $('keys'), kept = $('kept');
   let paper = null, count = 0, role = 'any', busy = true, hanging = null, seen = false;
 
   const slipFor = (key) => ({
     key, no: ++count, role: roles[key][1], items: roles[key][2].map((k) => things[k]), typed: typed() || 'អរគុណ',
-    date: khmerDate(),
+    date: khmerDate(), edge: edge(),
   });
   const slotPx = () => box.offsetTop + box.offsetHeight - 9;
   const say = (one, two, text) => { $('lcd1').textContent = one; $('lcd2').textContent = two; if (text) $('p-status').textContent = text; };
@@ -162,15 +161,8 @@ export function printArea({ still, typed }) {
   };
 
   const fonts = () => Promise.race([
-    Promise.all([document.fonts.load(khmer(40), 'ស្រ៊ុន លេខ ០១២'), ...[500, 600, 700, 750, 800].map((n) => document.fonts.load(latin(n, 40)))]),
+    Promise.all([document.fonts.load(khmer(40), 'ស្រ៊ុន លេខ ០១២'), ...[500, 600, 700, 800].map((n) => document.fonts.load(latin(n, 40)))]),
     new Promise((done) => setTimeout(done, 2500))]).catch(() => {});
-  const three = () => new Promise((done, fail) => {
-    const s = document.createElement('script');
-    Object.assign(s, { src: 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', crossOrigin: 'anonymous', onload: done, onerror: fail,
-      integrity: 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu' });
-    document.head.append(s);
-    setTimeout(fail, 8000);
-  });
 
   // Nothing heavy loads until the printer is nearly on screen.
   const near = new IntersectionObserver(async ([e]) => {

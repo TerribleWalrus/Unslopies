@@ -1,6 +1,8 @@
 import { Engine } from './singkhmer.js';
 import { planCuts } from './plan-cuts.js';
 import { printArea } from './print.js';
+import { cover } from './cover.js';
+import { loom } from './weave.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -25,6 +27,8 @@ function canvas(node, draw) {
   return paint;
 }
 
+cover({ still });
+
 /* ---------- the colour of the day ---------- */
 {
   const days = [['Sunday', 'red', 'ក្រហម'], ['Monday', 'dark yellow', 'លឿងទុំ'], ['Tuesday', 'purple', 'ស្វាយ'], ['Wednesday', 'light green', 'ស៊ីលៀប'],
@@ -33,7 +37,7 @@ function canvas(node, draw) {
   const wear = (n) => {
     root.dataset.day = n;
     const [day, colour, khmer] = days[n];
-    $('daytext').replaceChildren(`${n === today ? 'Today is ' : ''}${day}, so this page wears ${colour} (`, el('span', { lang: 'km', textContent: khmer }),
+    $('daytext').replaceChildren(`${n === today ? 'Today is ' : ''}${day}, so the accent is ${colour} (`, el('span', { lang: 'km', textContent: khmer }),
       '). Cambodians traditionally dress in a colour for each day.');
     [...box.children].forEach((b, i) => { b.setAttribute('aria-checked', i === n); b.tabIndex = i === n ? 0 : -1; });
     redraw.forEach((f) => f());
@@ -44,7 +48,7 @@ function canvas(node, draw) {
     const b = el('button', { type: 'button', title: `${day}, ${colour}`, onclick: () => wear(n) }, swatch);
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-label', `${day}, ${colour}`);
-    b.style.setProperty('--edge', 'var(--gi)');
+    b.style.setProperty('--edge', 'var(--ink)');
     box.append(b);
   });
   box.onkeydown = (e) => {
@@ -58,7 +62,12 @@ function canvas(node, draw) {
   wear(today);
 }
 
+/* ---------- the krama ---------- */
+const krama = loom({ still, css });
+redraw.push(krama.recolour);
+
 /* ---------- Sing Khmer ---------- */
+let sentence = $('say').textContent.trim();             // the last finished line, for the printer
 {
   const input = $('latin'), say = $('say'), options = $('options');
   const phrases = [['nh nov phnom penh', '“I’m in Phnom Penh.”'], ['jomreabsur', '“Hello”, said politely.'], ['nh rean code', '“I’m learning code.” English words stay English.'], ['orkun bong', '“Thank you”, to someone a little older.']];
@@ -103,17 +112,19 @@ function canvas(node, draw) {
     }));
     shown = pieces.map((p) => p.text);
     $('meaning').textContent = phrases.find(([k]) => k === input.value.trim())?.[1] ?? '';
+    if (!typing) sentence = say.textContent.trim();
     showOptions(pieces);
     fit();
   };
 
+  const stop = () => { clearInterval(typing); typing = 0; };
   const type = (text) => {                            // type a phrase out, one key at a time
-    clearInterval(typing);
+    stop();
     picks = {};
     if (still) { input.value = text; render(true); return; }
     let n = 0;
     input.value = '';
-    typing = setInterval(() => { input.value = text.slice(0, ++n); render(true); if (n >= text.length) clearInterval(typing); }, 65);
+    typing = setInterval(() => { input.value = text.slice(0, ++n); if (n >= text.length) stop(); render(true); }, 65);
   };
 
   for (const [text] of phrases) $('tries').append(el('button', { type: 'button', textContent: text, onclick: () => { type(text); remember(text); } }));
@@ -121,36 +132,58 @@ function canvas(node, draw) {
   let saved;
   try { saved = localStorage.getItem('typed'); } catch {}
 
-  input.addEventListener('pointerdown', () => clearInterval(typing));
-  input.addEventListener('input', () => { clearInterval(typing); if (engine) render(true); remember(input.value); });
+  input.addEventListener('pointerdown', stop);
+  input.addEventListener('input', () => { stop(); if (engine) render(true); remember(input.value); });
   input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; render(true); } });
 
   const vocabulary = await (await fetch('data/vocabulary.json')).json();
   engine = new Engine(vocabulary);
   document.fonts.ready.then(fit);
   new ResizeObserver(fit).observe(say.parentElement);
-  if (saved && saved !== 'nh srolanh khmer') { input.value = saved; render(true); } else type(phrases[0][0]);
+  if (saved && saved !== 'nh srolanh khmer') { input.value = saved; render(true); } else { render(true); once(input, () => { if (input.value === phrases[0][0]) type(phrases[0][0]); }); }
   // The large dictionary arrives after the first word is on screen.
   fetch('data/suggestions.txt').then((r) => (r.ok ? r.text() : '')).then((text) => { if (text) { engine = new Engine(vocabulary, text); render(); } }).catch(() => {});
 }
 
 /* ---------- the print area ---------- */
-printArea({ still, typed: () => $('say').textContent.trim() });
+printArea({ still, typed: () => sentence, edge: krama.edge });
 
 /* ---------- 18 million views ---------- */
 {
-  const parts = [[16800, '--pop'], [1200, null], [43, '--gold']], total = 18043;
-  let done = still ? 1 : 0;
+  const parts = [[16800, '--on-deep'], [1200, '--mid'], [43, '--gold']], total = 18043;
+  let done = still ? 1 : 0, at = null, calm = 0;
   const paint = canvas($('crowd'), (c, w, h) => {
     const cell = Math.sqrt((w * h) / total / 1.7), cols = Math.ceil(w / cell), rows = Math.ceil(total / cols), x = w / cols, y = h / rows;
     let i = 0;
     const until = Math.round(total * done);
     for (const [count, name] of parts) {
-      c.fillStyle = name ? css(name) : '#fff';
-      for (let n = 0; n < count && i < until; n++, i++) c.fillRect((i % cols) * x, Math.floor(i / cols) * y, x * .62, y * .74);
+      c.fillStyle = css(name);
+      for (let n = 0; n < count && i < until; n++, i++) {
+        let px = (i % cols) * x, py = Math.floor(i / cols) * y;
+        if (at) {                                      // the crowd steps aside
+          const dx = px - at.x, dy = py - at.y, d = Math.hypot(dx, dy) || 1;
+          if (d < 130) { const push = (1 - d / 130) ** 2 * 74 * at.force; px += dx / d * push; py += dy / d * push; }
+        }
+        c.fillRect(px, py, x * .62, y * .74);
+      }
     }
   });
   redraw.push(paint);
+  const goal = { x: 0, y: 0, force: 0 };
+  const follow = () => {
+    at.x += (goal.x - at.x) * .22; at.y += (goal.y - at.y) * .22; at.force += (goal.force - at.force) * .12;
+    if (!goal.force && at.force < .01) { at = null; calm = 0; paint(); return; }
+    paint(); calm = requestAnimationFrame(follow);
+  };
+  const enter = (e) => {
+    const r = $('crowd').getBoundingClientRect();
+    Object.assign(goal, { x: e.clientX - r.left, y: e.clientY - r.top, force: 1 });
+    at ??= { ...goal, force: still ? 1 : 0 };
+    if (still) { Object.assign(at, goal); paint(); } else if (!calm) calm = requestAnimationFrame(follow);
+  };
+  const leave = () => { goal.force = 0; if (still) { at = null; paint(); } };
+  $('crowd').addEventListener('pointermove', enter); $('crowd').addEventListener('pointerdown', enter);
+  for (const end of ['pointerleave', 'pointercancel']) $('crowd').addEventListener(end, leave);
   if (!still) once($('crowd'), () => {
     const from = performance.now();
     const step = (t) => { const p = Math.min((t - from) / 1600, 1); done = 1 - (1 - p) ** 3; paint(); if (p < 1) requestAnimationFrame(step); };
@@ -180,7 +213,7 @@ printArea({ still, typed: () => $('say').textContent.trim() });
   };
   let cuts = [];
   const paint = canvas($('track'), (c, w, h) => {
-    const mid = css('--bar') || `oklch(.62 .15 ${css('--h')})`, ink = css('--ink'), bad = css('--bad');
+    const mid = css('--mid'), ink = css('--ink'), bad = css('--bad');
     cuts.forEach((e, i) => {
       c.save();
       c.beginPath(); c.rect((e.start / film) * w, 0, ((e.end - e.start) / film) * w, h); c.clip();
@@ -188,32 +221,69 @@ printArea({ still, typed: () => $('say').textContent.trim() });
       wave(c, w, h - 44, 0, film, 2);
       c.restore();
       const wide = ((e.end - e.start) / film) * w, x = (e.start / film) * w;
-      c.fillStyle = ink; c.textAlign = 'center'; c.font = '600 16px "Anek Latin", sans-serif';
+      c.fillStyle = ink; c.textAlign = 'center'; c.font = '600 16px Outfit, sans-serif';
       c.fillText(wide > 84 ? `Episode ${i + 1}` : i + 1, x + wide / 2, h - 12);
-      if (i) { c.fillStyle = talking(e.start) ? bad : ink; c.fillRect(x - 1.5, 0, 3, h); }
+      if (i) { c.fillStyle = talking(e.start) ? bad : css('--accent'); c.fillRect(x - 1.5, 0, 3, h); }
     });
   });
-  const plan = () => {
-    const [minMin, maxMin] = document.querySelector('[name=len]:checked').value.split(',').map(Number);
-    const bySilence = document.querySelector('[name=mode]:checked').value === 'silence';
-    if (bySilence) cuts = planCuts(film, silences, { minMin, maxMin, minRestMin: minMin / 2, maxMergedMin: maxMin * 1.25 });
-    else { cuts = []; for (let t = 0; t < film; t += maxMin * 60) cuts.push({ start: t, end: Math.min(t + maxMin * 60, film) }); }
-    const inner = cuts.slice(1).map((e) => e.start), hurt = inner.filter(talking).length;
-    $('verdict').textContent = `${cuts.length} episodes. ` + (hurt && inner.length === 1 ? 'The cut lands in the middle of a sentence.' : hurt ? `${hurt} of ${inner.length} cuts land in the middle of a sentence.` : inner.length === 1 ? 'The cut lands in silence.' : `${inner.length === 2 ? 'Both' : 'All ' + inner.length} cuts land in silence.`);
+  let mine = [];                                       // cuts made by hand
+  const mode = () => document.querySelector('[name=mode]:checked').value;
+  const split = (times) => [0, ...times].map((t, i) => ({ start: t, end: times[i] ?? film }));
+  const report = () => {
+    const inner = cuts.slice(1).map((e) => e.start), hurt = inner.filter(talking).length, hand = mode() === 'hand';
+    $('verdict').textContent = hand && !inner.length ? 'Press the soundtrack to make a cut.'
+      : hand ? `${hurt ? `${hurt} of your ${inner.length} ${inner.length > 1 ? 'cuts land' : 'cut lands'} mid-sentence. Drag the close-up until the line sits in a gap.` : inner.length > 1 ? `All ${inner.length} of your cuts land in silence. KhmerDub does this for every film.` : 'Clean cut. Now try another.'}`
+      : `${cuts.length} episodes. ` + (hurt && inner.length === 1 ? 'The cut lands in the middle of a sentence.' : hurt ? `${hurt} of ${inner.length} cuts land in the middle of a sentence.` : inner.length === 1 ? 'The cut lands in silence.' : `${inner.length === 2 ? 'Both' : 'All ' + inner.length} cuts land in silence.`);
     $('verdict').classList.toggle('bad', hurt > 0);
-    $('closeups').replaceChildren(...inner.map((t) => {
-      const pic = el('canvas'), cutTalk = talking(t), gap = silences.find((s) => t >= s.start && t <= s.end);
-      pic.setAttribute('aria-hidden', 'true');
-      const close = canvas(pic, (c, w, h) => {
-        c.fillStyle = css('--ink'); wave(c, w, h, t - 10, t + 10, 2);
-        c.fillStyle = cutTalk ? css('--bad') : `oklch(.62 .15 ${css('--h')})`; c.fillRect(w / 2 - 2, 0, 4, h);
-      });
-      close();
-      return el('li', {}, pic, el('b', { textContent: 'Cut at ' + clock(t) }),
-        el('span', { className: cutTalk ? 'bad' : '', textContent: cutTalk ? 'Mid-sentence' : `${gap.duration.toFixed(1)} seconds of silence` }));
-    }));
-    paint();
   };
+  const closeup = (time, i) => {
+    const pic = el('canvas'), title = el('b'), note = el('span'), hand = mode() === 'hand';
+    let t = time;
+    const draw = canvas(pic, (c, w, h) => {
+      c.fillStyle = css('--ink'); wave(c, w, h, t - 10, t + 10, 2);
+      c.fillStyle = talking(t) ? css('--bad') : css('--accent'); c.fillRect(w / 2 - 2, 0, 4, h);
+    });
+    const show = () => {
+      const bad = talking(t), gap = silences.find((s) => t >= s.start && t <= s.end);
+      title.textContent = 'Cut at ' + clock(t);
+      note.className = bad ? 'bad' : ''; note.textContent = bad ? 'Mid-sentence' : gap ? `${gap.duration.toFixed(1)} seconds of silence` : 'Silence';
+      pic.setAttribute('aria-valuenow', Math.round(t)); pic.setAttribute('aria-valuetext', `${clock(t)}, ${note.textContent}`);
+      draw();
+    };
+    if (hand) {
+      const move = (to) => {
+        t = Math.max((mine[i - 1] ?? 0) + 5, Math.min((mine[i + 1] ?? film) - 5, to));
+        mine[i] = t; cuts = split(mine); show(); report(); paint();
+      };
+      pic.className = 'grab'; pic.tabIndex = 0;
+      for (const [k, v] of Object.entries({ role: 'slider', 'aria-label': `Cut ${i + 1}`, 'aria-valuemin': 0, 'aria-valuemax': film })) pic.setAttribute(k, v);
+      let from = null;
+      pic.onpointerdown = (e) => { from = [e.clientX, t]; pic.setPointerCapture(e.pointerId); };
+      pic.onpointermove = (e) => { if (from) move(from[1] - (e.clientX - from[0]) / pic.clientWidth * 20); };
+      pic.onpointerup = pic.onpointercancel = () => { from = null; };
+      pic.onkeydown = (e) => { const by = { ArrowRight: .25, ArrowUp: .25, ArrowLeft: -.25, ArrowDown: -.25 }[e.key]; if (by) { e.preventDefault(); move(t + by); } };
+    } else pic.setAttribute('aria-hidden', 'true');
+    show();
+    return el('li', {}, pic, title, note);
+  };
+  const plan = () => {
+    const [minMin, maxMin] = document.querySelector('[name=len]:checked').value.split(',').map(Number), by = mode();
+    $('hand').hidden = by !== 'hand'; $('lengths').disabled = by === 'hand';
+    $('track').classList.toggle('grab', by === 'hand');
+    if (by === 'silence') cuts = planCuts(film, silences, { minMin, maxMin, minRestMin: minMin / 2, maxMergedMin: maxMin * 1.25 });
+    else if (by === 'clock') { cuts = []; for (let t = 0; t < film; t += maxMin * 60) cuts.push({ start: t, end: Math.min(t + maxMin * 60, film) }); }
+    else cuts = split(mine);
+    $('closeups').replaceChildren(...cuts.slice(1).map((e, i) => closeup(e.start, i)));
+    report(); paint();
+  };
+  const cutAt = (t) => {
+    if (mine.length >= 6) { $('verdict').textContent = 'Six cuts is enough. Fix the red ones, or start over.'; return; }
+    if (t < 5 || t > film - 5 || mine.some((m) => Math.abs(m - t) < 10)) return;
+    mine = [...mine, t].sort((a, b) => a - b); plan();
+  };
+  $('track').addEventListener('click', (e) => { if (mode() === 'hand') { const r = $('track').getBoundingClientRect(); cutAt((e.clientX - r.left) / r.width * film); } });
+  $('h-add').onclick = () => { const big = cuts.reduce((a, b) => (b.end - b.start > a.end - a.start ? b : a)); cutAt((big.start + big.end) / 2); };
+  $('h-clear').onclick = () => { mine = []; plan(); };
   document.querySelector('.cutter .controls').addEventListener('change', plan);
   redraw.push(plan);
   plan();
@@ -282,22 +352,61 @@ printArea({ still, typed: () => $('say').textContent.trim() });
   const line = [['我', 'wǒ', 3, 'I'], ['想', 'xiǎng', 3, 'would like'], ['点', 'diǎn', 3, 'to order'], ['一', 'yì', 4, 'one'], ['杯', 'bēi', 1, 'cup of'], ['咖', 'kā', 1, 'coffee (first half)'], ['啡', 'fēi', 1, 'coffee (second half)']];
   const box = $('hanzi'), gloss = $('gloss');
   const whole = () => gloss.replaceChildren('I’d like to order a coffee. ', el('span', { lang: 'km', textContent: 'ខ្ញុំចង់កុម្ម៉ង់កាហ្វេមួយកែវ។' }));
-  line.forEach(([zh, pinyin, t, means]) => {
+  const pads = [], wipe = [], results = [], tune = $('tune'), ask = tune.textContent;
+  // Reads a drawn line as one of the four tones, from its ends and its lowest point.
+  const readTone = (s) => {
+    if (s.length < 2 || Math.abs(s.at(-1)[0] - s[0][0]) < .25) return 0;
+    const ys = s.map((p) => 1 - p[1]), first = ys[0], last = ys.at(-1), low = Math.min(...ys), where = ys.indexOf(low) / (ys.length - 1);
+    if (where > .1 && where < .9 && Math.min(first, last) - low > .1) return 3;
+    if (Math.max(...ys) - low < .2) return 1;
+    return last > first ? 2 : 4;
+  };
+  line.forEach(([zh, pinyin, t, means], n) => {
     const b = el('button', { type: 'button' });
     b.dataset.t = t;
     b.innerHTML = `<svg viewBox="0 0 28 15" aria-hidden="true"><path d="${shape[t]}"/></svg><b lang="zh-Hans">${zh}</b><span lang="zh-Latn">${pinyin}</span>`;
     b.setAttribute('aria-pressed', 'false');
     b.onclick = () => {
       const on = b.getAttribute('aria-pressed') === 'true';
-      [...box.children].forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
       if (on) return whole();
       b.setAttribute('aria-pressed', 'true');
       gloss.textContent = `${zh} ${pinyin}: ${means}. The tone is ${tone[t]}.`;
     };
-    box.append(b);
+    const pad = el('canvas', { tabIndex: 0 });
+    pad.setAttribute('role', 'img');
+    pad.setAttribute('aria-label', `Draw the tone of ${pinyin}, or press 1 to 4`);
+    pads.push(pad);
+    let stroke = [], drawing = false, right = null;
+    const draw = canvas(pad, (c, w, h) => {
+      if (!stroke.length) { c.fillStyle = css('--mid'); for (let x = 12; x < w - 10; x += 9) c.fillRect(x, h / 2, 4, 1.5); return; }
+      c.strokeStyle = right === true ? css('--t' + t, box) : right === false ? css('--mid') : css('--ink');
+      c.lineWidth = 7; c.lineCap = c.lineJoin = 'round';
+      c.beginPath(); stroke.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * w, y * h)); c.stroke();
+    });
+    const judge = () => {
+      drawing = false;
+      const said = readTone(stroke);
+      if (!said) { stroke = []; right = null; draw(); tune.textContent = 'Draw a longer line, from left to right.'; return; }
+      right = said === t; results[n] = right; draw();
+      const good = results.filter(Boolean).length;
+      tune.textContent = good === line.length ? 'All seven right. You just drew the tune of a coffee order.'
+        : right ? `Yes, ${pinyin} is ${tone[t]}. ${good} of ${line.length}.` : `You drew ${tone[said]}. ${pinyin} is ${tone[t]}. Try again.`;
+    };
+    const point = (e) => { const r = pad.getBoundingClientRect(); stroke.push([(e.clientX - r.left) / r.width, Math.max(.05, Math.min(.95, (e.clientY - r.top) / r.height))]); draw(); };
+    pad.onpointerdown = (e) => { drawing = true; right = null; stroke = []; pad.setPointerCapture(e.pointerId); point(e); };
+    pad.onpointermove = (e) => { if (drawing) point(e); };
+    pad.onpointerup = pad.onpointercancel = () => { if (drawing) judge(); };
+    pad.onkeydown = (e) => {
+      const key = { 1: [[.15, .3], [.85, .3]], 2: [[.15, .8], [.85, .2]], 3: [[.15, .35], [.45, .85], [.85, .2]], 4: [[.15, .2], [.85, .8]] }[e.key];
+      if (key) { stroke = key; judge(); }
+    };
+    wipe.push(() => { stroke = []; right = null; draw(); });
+    box.append(el('div', { className: 'col' }, b, pad));
   });
-  const sync = () => { box.classList.toggle('pinyin', $('k-pinyin').checked); box.classList.toggle('tones', $('k-tone').checked); };
-  $('k-pinyin').onchange = $('k-tone').onchange = sync;
+  $('k-wipe').onclick = () => { results.length = 0; wipe.forEach((f) => f()); tune.textContent = ask; };
+  const sync = () => { box.classList.toggle('pinyin', $('k-pinyin').checked); box.classList.toggle('tones', $('k-tone').checked); box.classList.toggle('shapes', $('k-shape').checked); };
+  $('k-pinyin').onchange = $('k-tone').onchange = $('k-shape').onchange = sync;
   sync(); whole();
   // Only offer sound when this browser has a Mandarin voice.
   if ('speechSynthesis' in window) {
@@ -317,7 +426,7 @@ printArea({ still, typed: () => $('say').textContent.trim() });
   const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], gh = 'https://github.com/SrunLyheang/';
   const work = [                                        // name, first month, last month, still going, tools, text, link
     ['Chatle', 0, 3, 0, ['React', 'Node.js', 'MongoDB', 'Socket.IO'], 'Real-time chat with groups, images, read receipts and video calls. My final project for Computer Science A.', gh + 'chat'],
-    ['Sing Khmer', 1, 6, 1, ['Swift'], 'The keyboard at the top of this page. 1,244 words picked by hand, checked against 41,551 reference inputs on the Mac.', gh + 'SingKhmer'],
+    ['Sing Khmer', 1, 6, 1, ['Swift'], 'The keyboard near the top of this page. 1,244 words picked by hand, checked against 41,551 reference inputs on the Mac.', gh + 'SingKhmer'],
     ['GoldKh', 2, 6, 0, ['TypeScript', 'React', 'PostgreSQL'], 'Gold holdings in chi and damlung against live prices. Built with Next.js and Drizzle.', gh + 'GoldKh'],
     ['Client websites', 2, 6, 1, [], 'MCDA Cambodia and Ekreach Store, built and launched as a freelancer.', null],
     ['Screenshot Mover', 3, 3, 0, ['Python'], 'One click clears the screenshots off your Desktop. An Apple Shortcut.', gh + 'screenshots_mover'],
